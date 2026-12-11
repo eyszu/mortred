@@ -6,6 +6,12 @@
 
 An extremely fast micro web framework for [Bun](https://bun.sh). No dependencies.
 
+### Installation
+```bash
+bun install --save mortred
+```
+
+### Use
 ```js
 import mortred from 'mortred'
 
