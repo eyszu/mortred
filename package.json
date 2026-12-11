@@ -8,7 +8,7 @@
     ".": "./src/index.js",
     "./cluster": "./src/cluster.js"
   },
-  "files": ["src", "DOCS.md", "README.md", "deploy", "examples"],
+  "files": ["src", "DOCS.md"],
   "license": "MIT",
   "repository": "https://github.com/eyszu/mortred",
   "engines": { "bun": ">=1.4.0" },
