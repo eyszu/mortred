@@ -30,3 +30,8 @@ NODE_ENV=development bun examples/basic.js
 ```
 
 Full guide: [DOCS.md](./DOCS.md)
+
+---
+
+### Real world application
+- [Tindahan](https://github.com/eyszu/tindahan)
