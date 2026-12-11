@@ -18,7 +18,9 @@ import mortred from 'mortred'
 const app = mortred()
 app.use(mortred.json())
 app.get('/users/:id', (req, res) => res.json({ id: req.params.id }))
-app.listen(3000)
+app.listen(3000, (server) => {
+  console.log(`Mortred is running and listening on port ${server.port} (pid ${process.pid})`)
+})
 ```
 
 - Express-like routing, middleware, routers and error handlers
