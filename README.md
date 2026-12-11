@@ -1,4 +1,5 @@
-<img width="300" height="300" alt="Chibi Assassin with Glowing Blades" src="https://github.com/user-attachments/assets/edaf7c13-44a5-4e5b-92c3-667ab245a4cd" />
+<img width="357" height="347" alt="mortred" src="https://github.com/user-attachments/assets/b10e9889-10a2-4fe9-a1be-eb99078cc522" />
+
 
 # Mortred
 
