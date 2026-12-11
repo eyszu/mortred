@@ -27,6 +27,7 @@ export class Application extends Router {
     this._listenOptions = null
     this._closing = null
     this._shutdownHooks = []
+    this._engine = options.engine ?? null
     this.fetch = this.fetch.bind(this)
   }
 
@@ -51,6 +52,16 @@ export class Application extends Router {
       return SETTINGS[path] ? this[SETTINGS[path]] : this._settings.get(path)
     }
     return this._route('GET', path, handlers)
+  }
+
+  /**
+   * Register the view renderer used by res.render():
+   *   app.engine((view, context, req) => string | Promise<string>)
+   */
+  engine(render) {
+    if (typeof render !== 'function') throw configError('app.engine(render) needs a function (view, context, req) => html')
+    this._engine = render
+    return this
   }
 
   // ---- request handling ----

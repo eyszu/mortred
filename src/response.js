@@ -120,6 +120,31 @@ export class MortredResponse {
   }
 
   end(body) { return this.send(body) }
+
+  /** Render a view with the app's engine. Context is app.locals, then res.locals, then `locals`. */
+  render(view, locals) {
+    const next = this.req.next
+    const fail = (cause) => {
+      const error = cause?.code?.startsWith?.('ERR_') ? cause : new MortredError(`Could not render view "${view}": ${cause?.message ?? cause}`, {
+        code: 'ERR_RENDER', cause,
+      })
+      return next ? next(error) : this._fail(error)
+    }
+    const engine = this.app._engine
+    if (!engine) {
+      return fail(new MortredError('res.render() was called but no view engine is registered', {
+        code: 'ERR_NO_ENGINE', hint: 'Call app.engine((view, context) => html) first.',
+      }))
+    }
+    let output
+    try {
+      output = engine(view, { ...this.app.locals, ...this._locals, ...locals }, this.req)
+    } catch (error) {
+      return fail(error)
+    }
+    if (typeof output?.then === 'function') return output.then((html) => { this.html(html) }, fail)
+    return this.html(output)
+  }
   text(body) { return this._body(String(body), 'text/plain;charset=utf-8') }
   html(body) { return this._body(String(body), HTML) }
 

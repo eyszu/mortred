@@ -276,6 +276,38 @@ app.get('/events', (req, res) => res.sse(async function* (signal) {
 
 Streams disable the idle timeout for that request. SSE responses set `X-Accel-Buffering: no` so nginx does not buffer them. A quiet stream is still cut by nginx after `proxy_read_timeout`; yield `{ comment: 'ping' }` periodically. Long streams delay shutdown until `shutdownTimeout`.
 
+### Views
+
+Mortred has no template language of its own. Register a renderer and call `res.render`:
+
+```js
+import nunjucks from 'nunjucks'          // your dependency, not Mortred's
+
+const views = new nunjucks.Environment(new nunjucks.FileSystemLoader('views'), { autoescape: true })
+app.engine((view, context, req) => views.render(view + '.njk', context))
+
+app.get('/', (req, res) => res.render('home', { title: 'Hi' }))
+```
+
+The engine receives `app.locals`, `res.locals` and the render locals merged, and may return a string or a promise. Failures become `ERR_RENDER` with the original error as `cause`. Nunjucks is **not** safe for untrusted templates without extra sandboxing.
+
+### Rate limiting
+
+```js
+app.use(mortred.rateLimit({ windowMs: 60_000, max: 300 }))
+app.post('/login', mortred.rateLimit({ name: 'login', max: 5 }), handler)
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `windowMs`, `max` | 60000, 60 | Fixed window |
+| `name` | `'default'` | Namespace; give each limiter its own |
+| `key` | client IP (IPv6 by /64) | `(req) => string` |
+| `skip` | none | `(req) => boolean` |
+| `store` | memory | `{ hit(key, windowMs) }` returning or resolving to `{ count, resetAt }` |
+
+Over the limit gives 429 `ERR_RATE_LIMITED` with `Retry-After`. The memory store counts **per process**; use a shared store under cluster. Behind a proxy, set `trustProxy`, or every client shares one bucket.
+
 ## 7. Body parsing
 
 ```js
@@ -718,7 +750,7 @@ Handlers look the same, but Mortred is built on Fetch `Request`/`Response`, not 
 | `cookie-parser` | Built in (`req.cookies`) |
 | `multer` | `mortred.multipart()` |
 | `res.write` / `res.end` streaming | `res.stream` / `res.sse` |
-| `res.render`, `res.format`, view engines | Not provided |
+| `res.render` with `views` directory | `app.engine(fn)` + `res.render`; no `res.format` |
 | `NODE_ENV` unset means development | Unset means production |
 | Wrong method gives 404 | 405 |
 | `/:id(\d+)`, `{...}` optional groups | Use a RegExp or `?` |
@@ -729,7 +761,7 @@ Handlers look the same, but Mortred is built on Fetch `Request`/`Response`, not 
 
 - HTTP/1.1 only. No TLS, HTTP/2 or HTTP/3.
 - No WebSocket API.
-- No built-in CORS, CSRF protection, sessions, signed cookies, rate limiting, compression or security headers. Add them as middleware, or at nginx.
+- No built-in CORS, CSRF protection, sessions, signed cookies, compression or security headers. Add them as middleware, or at nginx.
 - Multipart is buffered in memory.
 - No TypeScript declarations yet.
 - Multi-process port sharing is Linux only.
