@@ -44,3 +44,4 @@ Full guide: [DOCS.md](./DOCS.md)
 
 ### Real world application
 - [Tindahan](https://github.com/eyszu/tindahan)
+- [Mortred-starter](https://github.com/eyszu/mortred-starter)
