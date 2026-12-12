@@ -44,4 +44,5 @@ Full guide: [DOCS.md](./DOCS.md)
 
 ### Real world application
 - [Tindahan](https://github.com/eyszu/tindahan)
+- [Kaibigan](https://github.com/eyszu/kaibigan)
 - [Mortred-starter](https://github.com/eyszu/mortred-starter)
